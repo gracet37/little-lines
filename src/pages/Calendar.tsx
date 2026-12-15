@@ -79,10 +79,10 @@ export function Calendar() {
         <Stack component="ul" sx={{ listStyle: 'none', m: 0, mt: 2, p: 0 }}>
           {ms.map((m) => (
             <Box component="li" key={m.id} sx={{ borderTop: 1, borderColor: 'divider' }}>
-              <ButtonBase onClick={() => setOpen(m)} sx={{ display: 'flex', gap: 2, alignItems: 'baseline', width: '100%', py: 1.25, justifyContent: 'flex-start' }}>
-                <Typography sx={{ ...eyebrow, width: 56 }}>{formatDay(m.achieved_on, { day: 'numeric', month: 'short' })}</Typography>
-                <Typography component="h3" sx={{ fontFamily: 'Newsreader, serif', fontSize: 20 }}>{m.title}</Typography>
-                {m.media_type && <Typography sx={{ ...eyebrow, ml: 'auto', color: 'primary.main' }}>{m.media_type === 'video' ? 'Video' : 'Photo'}</Typography>}
+              <ButtonBase onClick={() => setOpen(m)} sx={{ display: 'flex', gap: 2, alignItems: 'flex-start', width: '100%', py: 1.25, justifyContent: 'flex-start', textAlign: 'left' }}>
+                <Typography sx={{ ...eyebrow, width: 72, flexShrink: 0, whiteSpace: 'nowrap', lineHeight: '24px' }}>{formatDay(m.achieved_on, { day: 'numeric', month: 'short' })}</Typography>
+                <Typography component="h3" sx={{ flex: 1, minWidth: 0, fontFamily: 'Newsreader, serif', fontSize: 20, lineHeight: '24px', textAlign: 'left' }}>{m.title}</Typography>
+                {m.media_type && <Typography sx={{ ...eyebrow, flexShrink: 0, lineHeight: '24px', color: 'primary.main' }}>{m.media_type === 'video' ? 'Video' : 'Photo'}</Typography>}
               </ButtonBase>
             </Box>
           ))}

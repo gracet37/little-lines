@@ -35,7 +35,6 @@ export function Today({ hh, name }: { hh: string; name: string }) {
     setStatus('')
     if (fileInput.current) fileInput.current.value = ''
     supabase.from('entries').select('*').eq('day', day).maybeSingle().then(({ data }) => {
-      console.log("🚀 ~ Today ~ data:", data)
       if (cancelled || !data) return
       setBody(data.body); setSlept(data.slept_through); setPath(data.image_path)
     })
@@ -51,12 +50,10 @@ export function Today({ hh, name }: { hh: string; name: string }) {
   const save = async () => {
     setStatus('Saving…')
     let image_path = path
-    console.log("🚀 ~ save ~ image_path:", image_path)
     if (file) {
       const blob = await compressImage(file)
       const previous = path
       image_path = entryPhotoPath(hh, day)
-      console.log("🚀 ~ save ~ image_path:", image_path)
       const up = await supabase.storage.from('photos').upload(image_path, blob, { upsert: true, contentType: 'image/jpeg' })
       if (up.error) return setStatus(up.error.message)
       if (previous && previous !== image_path) await supabase.storage.from('photos').remove([previous])
