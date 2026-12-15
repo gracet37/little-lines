@@ -49,7 +49,7 @@ export function Viewer({ m, onClose, onDeleted }: { m: Milestone; onClose: () =>
         <Typography sx={{ mt: 3.5, mb: 1, fontSize: 12, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#B8B4C2' }}>
           {formatDay(m.achieved_on, { day: 'numeric', month: 'short', year: 'numeric' })}
         </Typography>
-        <Typography component="h2" sx={{ mt: 0.75, fontFamily: 'Newsreader, serif', fontWeight: 400, fontSize: 32, lineHeight: 1.15, mt: 1 }}>
+        <Typography component="h2" sx={{ mt: 1, fontFamily: 'Newsreader, serif', fontWeight: 400, fontSize: 32, lineHeight: 1.15 }}>
           {m.title}
         </Typography>
         <Box sx={{ mt: 'auto', pb: 3.5 }}>
