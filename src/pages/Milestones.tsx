@@ -5,7 +5,7 @@ import ButtonBase from '@mui/material/ButtonBase'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { compressImage, formatDay, iso, MAX_VIDEO_MB, ownFilePath, signedUrl, supabase, capitaliseName } from '../lib.ts'
+import { compressImage, formatDay, householdFilePath, iso, MAX_VIDEO_MB, signedUrl, supabase, capitaliseName } from '../lib.ts'
 import type { Milestone } from '../types.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Viewer } from '../components/Viewer.tsx'
@@ -37,11 +37,7 @@ export function Milestones({ hh, name }: { hh: string; name: string }) {
       if (isVideo && file.size > MAX_VIDEO_MB * 1024 * 1024) return setErr(`Videos must be under ${MAX_VIDEO_MB} MB`)
       const body = isVideo ? file : await compressImage(file)
       const ext = isVideo ? file.name.split('.').pop() || 'mp4' : 'jpg'
-      try {
-        media_path = await ownFilePath(`milestones/${id}.${ext}`)
-      } catch (e) {
-        return setErr(e instanceof Error ? e.message : 'Sign in to change files')
-      }
+      media_path = householdFilePath(hh, `milestones/${id}.${ext}`)
       const up = await supabase.storage.from('photos').upload(media_path, body, { contentType: isVideo ? file.type : 'image/jpeg' })
       if (up.error) return setErr(up.error.message)
       media_type = isVideo ? 'video' : 'image'

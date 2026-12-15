@@ -33,10 +33,8 @@ export const formatDay = (d: string, o: Intl.DateTimeFormatOptions) =>
 
 export const MAX_VIDEO_MB = 50
 
-export async function ownFilePath(name: string) {
-  const { data: { user }, error } = await supabase.auth.getUser()
-  if (error || !user) throw new Error('Sign in to change files')
-  return `${user.id}/${name}`
+export function householdFilePath(householdId: string, name: string) {
+  return `${householdId}/${name}`
 }
 
 export const signedUrl = async (path: string) =>

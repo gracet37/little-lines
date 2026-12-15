@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
-import { capitaliseName, compressImage, formatDay, iso, ownFilePath, signedUrl, supabase, wordCount } from '../lib.ts'
+import { capitaliseName, compressImage, formatDay, householdFilePath, iso, signedUrl, supabase, wordCount } from '../lib.ts'
 import { Icon } from '../components/Icon.tsx'
 
 const eyebrow = { fontSize: 12, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'text.secondary' }
@@ -54,14 +54,12 @@ export function Today({ hh, name }: { hh: string; name: string }) {
     console.log("🚀 ~ save ~ image_path:", image_path)
     if (file) {
       const blob = await compressImage(file)
-      try {
-        image_path = await entryPhotoPath(day)
-      } catch (e) {
-        return setStatus(e instanceof Error ? e.message : 'Sign in to change files')
-      }
+      const previous = path
+      image_path = entryPhotoPath(hh, day)
       console.log("🚀 ~ save ~ image_path:", image_path)
       const up = await supabase.storage.from('photos').upload(image_path, blob, { upsert: true, contentType: 'image/jpeg' })
       if (up.error) return setStatus(up.error.message)
+      if (previous && previous !== image_path) await supabase.storage.from('photos').remove([previous])
     }
     const { error } = await supabase.from('entries')
       .upsert({ household_id: hh, day, body, slept_through: slept, image_path }, { onConflict: 'household_id,day' })
@@ -77,13 +75,7 @@ export function Today({ hh, name }: { hh: string; name: string }) {
     }
     if (!path) return
     // setStatus('Removing photo…')
-    let image_path: string
-    try {
-      image_path = await entryPhotoPath(day)
-    } catch (e) {
-      return setStatus(e instanceof Error ? e.message : 'Sign in to change files')
-    }
-    const removed = await supabase.storage.from('photos').remove([image_path])
+    const removed = await supabase.storage.from('photos').remove([path])
     if (removed.error) return setStatus(removed.error.message)
     const { error } = await supabase.from('entries').update({ image_path: null }).eq('household_id', hh).eq('day', day)
     if (error) return setStatus(error.message)
@@ -184,8 +176,8 @@ function DayPicker({ open, value, onClose, onSelect }: { open: boolean; value: s
   )
 }
 
-function entryPhotoPath(day: string) {
-  return ownFilePath(`entries/${day}.jpg`)
+function entryPhotoPath(householdId: string, day: string) {
+  return householdFilePath(householdId, `entries/${day}.jpg`)
 }
 
 function BoxImage({ src }: { src: string }) {

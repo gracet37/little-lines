@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import ButtonBase from '@mui/material/ButtonBase'
 import Dialog from '@mui/material/Dialog'
 import DialogContent from '@mui/material/DialogContent'
@@ -53,7 +54,16 @@ export function Memories({ name }: { name: string }) {
                 ))}
                 {loaded && !items.length && <Typography variant="caption" color="text.secondary">No entries yet. Write your first one on Today.</Typography>}
             </Stack>
-            {open && <EntryModal e={open} onClose={() => setOpen(null)} />}
+            {open && (
+                <EntryModal
+                    e={open}
+                    onClose={() => setOpen(null)}
+                    onDeleted={() => {
+                        setItems((list) => list.filter((item) => item.id !== open.id))
+                        setOpen(null)
+                    }}
+                />
+            )}
         </>
     )
 }
@@ -65,15 +75,30 @@ function Thumb({ path }: { path: string }) {
     return <Box component="img" src={url} alt="" sx={{ width: 64, height: 64, borderRadius: 1, objectFit: 'cover', flexShrink: 0 }} />
 }
 
-function EntryModal({ e, onClose }: { e: Entry; onClose: () => void }) {
+function EntryModal({ e, onClose, onDeleted }: { e: Entry; onClose: () => void; onDeleted: () => void }) {
     const [url, setUrl] = useState<string | null>(null)
+    const [err, setErr] = useState('')
+    const [busy, setBusy] = useState(false)
     useEffect(() => {
         if (e.image_path) signedUrl(e.image_path).then(setUrl)
     }, [e])
+
+    const remove = async () => {
+        setBusy(true)
+        setErr('')
+        const { error } = await supabase.from('entries').delete().eq('id', e.id)
+        if (error) {
+            setBusy(false)
+            return setErr(error.message)
+        }
+        if (e.image_path) await supabase.storage.from('photos').remove([e.image_path])
+        onDeleted()
+    }
+
     return (
-        <Dialog open onClose={onClose} fullWidth maxWidth="xs" aria-label="Entry details">
+        <Dialog open onClose={onClose} fullWidth maxWidth="xs" aria-label="Entry details" slotProps={{ paper: { sx: { minHeight: '70vh', display: 'flex', flexDirection: 'column' } } }}>
             <IconButton aria-label="Close" onClick={onClose} sx={{ alignSelf: 'flex-end' }}><Icon n="close" /></IconButton>
-            <DialogContent>
+            <DialogContent sx={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
                 {e.image_path && url && <Box component="img" src={url} alt="Photo from this day" sx={{ width: '100%', borderRadius: 2, maxHeight: 320, objectFit: 'cover' }} />}
                 <Typography component="h2" sx={{ fontFamily: 'Newsreader, serif', fontSize: 28, lineHeight: 1.15, mt: 2 }}>{fmt(e.day, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</Typography>
                 {e.slept_through && (
@@ -82,6 +107,10 @@ function EntryModal({ e, onClose }: { e: Entry; onClose: () => void }) {
                     </Stack>
                 )}
                 <Typography sx={{ mt: 2 }}>{e.body || 'No text for this day.'}</Typography>
+                <Box sx={{ mt: 'auto', pt: 3 }}>
+                    {err && <Typography variant="caption" color="error" sx={{ display: 'block', mb: 1 }}>{err}</Typography>}
+                    <Button variant="outlined" disabled={busy} onClick={remove} sx={{ width: '100%', height: 52, borderRadius: 26, textTransform: 'none' }}>Delete</Button>
+                </Box>
             </DialogContent>
         </Dialog>
     )

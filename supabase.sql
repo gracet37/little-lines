@@ -41,6 +41,13 @@ create policy "household entries" on entries for all
 create policy "household milestones" on milestones for all
   using (household_id = my_household()) with check (household_id = my_household());
 
-create policy "household photos" on storage.objects for all
+-- One folder per household. Every member of that household can see and change its files.
+create policy "read household photos" on storage.objects for select to authenticated
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = my_household()::text);
+create policy "upload household photos" on storage.objects for insert to authenticated
+  with check (bucket_id = 'photos' and (storage.foldername(name))[1] = my_household()::text);
+create policy "update household photos" on storage.objects for update to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = my_household()::text)
   with check (bucket_id = 'photos' and (storage.foldername(name))[1] = my_household()::text);
+create policy "delete household photos" on storage.objects for delete to authenticated
+  using (bucket_id = 'photos' and (storage.foldername(name))[1] = my_household()::text);
