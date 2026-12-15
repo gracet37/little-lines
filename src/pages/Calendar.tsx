@@ -17,7 +17,7 @@ const eyebrow = { fontSize: 12, fontWeight: 500, letterSpacing: '0.1em', textTra
 
 export function Calendar() {
   const [month, setMonth] = useState(() => { const d = new Date(); d.setDate(1); return d })
-  const [mode, setMode] = useState<CalendarMode>('sleep')
+  const [mode, setMode] = useState<CalendarMode>('milestones')
   const [slept, setSlept] = useState<Set<string>>(new Set())
   const [ms, setMs] = useState<Milestone[]>([])
   const [open, setOpen] = useState<Milestone | null>(null)
@@ -88,7 +88,16 @@ export function Calendar() {
           ))}
         </Stack>
       )}
-      {open && <Viewer m={open} onClose={() => setOpen(null)} />}
+      {open && (
+        <Viewer
+          m={open}
+          onClose={() => setOpen(null)}
+          onDeleted={() => {
+            setMs((items) => items.filter((item) => item.id !== open.id))
+            setOpen(null)
+          }}
+        />
+      )}
     </>
   )
 }

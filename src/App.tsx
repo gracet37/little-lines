@@ -75,7 +75,7 @@ export default function App() {
   }, [session])
 
   const inJournal = Boolean(session) && typeof hh === 'string'
-  const pageSx = { maxWidth: 430, mx: 'auto', pt: '90px', px: '28px', pb: '148px' }
+  const pageSx = { maxWidth: 430, mx: 'auto', pt: '70px', px: '28px', pb: '148px' }
 
   console.log({ session, hh, settingsOpen })
 
